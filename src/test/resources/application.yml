@@ -1,0 +1,3 @@
+divorce-elguia:
+  api:
+    base-path: /api/v1
