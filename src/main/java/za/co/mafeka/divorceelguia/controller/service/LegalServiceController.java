@@ -41,7 +41,7 @@ public class LegalServiceController {
     }
 
     @GetMapping("/active")
-    public ResponseEntity<ApiResponse<List<LegalServiceResponse>>> getActive() {
+    public ResponseEntity<ApiResponse<LegalServiceResponse>> getActive() {
         return ResponseEntity.ok(service.getAllActiveOrdered());
     }
 

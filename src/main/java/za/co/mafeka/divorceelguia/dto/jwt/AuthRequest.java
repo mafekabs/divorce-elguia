@@ -1,4 +1,6 @@
 package za.co.mafeka.divorceelguia.dto.jwt;
 
-public class AuthRequest {
-}
+public record AuthRequest(
+        String userName,
+        String password
+) {}

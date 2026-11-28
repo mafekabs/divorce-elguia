@@ -1,4 +1,4 @@
-package za.co.mafeka.divorceelguia.service.impl;
+package za.co.mafeka.divorceelguia.service.impl.security;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;

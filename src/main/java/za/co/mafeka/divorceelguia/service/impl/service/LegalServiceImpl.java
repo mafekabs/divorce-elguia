@@ -60,9 +60,9 @@ public class LegalServiceImpl implements LegalServiceService {
     }
 
     @Override
-    public ApiResponse<List<LegalServiceResponse>> getAllActiveOrdered() {
-        List<LegalServiceResponse> services = repository.findByIsActiveTrueOrderBySortOrderAsc().stream().map(this::toResponse).toList();
-        return ApiResponse.success("Active legal legalServices retrieved successfully", services);
+    public ApiResponse<LegalServiceResponse> getAllActiveOrdered() {
+        List<LegalService> services = repository.findByIsActiveTrueOrderBySortOrderAsc();
+        return ApiResponse.success("Active legal legalServices retrieved successfully", toListResponse(services));
     }
 
     @Override
@@ -104,12 +104,11 @@ public class LegalServiceImpl implements LegalServiceService {
     }
 
     private LegalService findOrThrow(UUID id) {
-        return repository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("LegalService with id '" + id + "' not found"));
+        return repository.getReferenceById(id);
     }
 
     private LegalService toEntity(LegalServiceRequest request, String normalizedCode) {
-        boolean isActive = request.service().isActive() != null ? request.service().isActive(): true;
+        boolean isActive = request.service().isActive() == null || request.service().isActive();
         return LegalService.builder()
                 .code(normalizedCode)
                 .isActive(isActive)

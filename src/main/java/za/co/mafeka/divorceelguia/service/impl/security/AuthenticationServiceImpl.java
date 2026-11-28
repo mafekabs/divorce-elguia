@@ -1,36 +1,33 @@
-package za.co.mafeka.divorceelguia.service;
+package za.co.mafeka.divorceelguia.service.impl.security;
 
-import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestBody;
 import za.co.mafeka.divorceelguia.dto.ApiResponse;
 import za.co.mafeka.divorceelguia.dto.jwt.AuthRequest;
-import za.co.mafeka.divorceelguia.dto.service.LegalServiceDto;
 import za.co.mafeka.divorceelguia.dto.service.LegalServiceResponse;
-import za.co.mafeka.divorceelguia.model.LegalService;
-import za.co.mafeka.divorceelguia.security.JWTUtil;
+import za.co.mafeka.divorceelguia.security.TokenService;
+import za.co.mafeka.divorceelguia.service.AuthenticationService;
 
 import java.util.List;
 
 @AllArgsConstructor
 @Service
-public class AuthenticationService {
+public class AuthenticationServiceImpl implements AuthenticationService {
     private final AuthenticationManager authManager;
-    private final JWTUtil jwtUtil;
+    private final TokenService tokenService;
 
     public ApiResponse<?> authenticate(AuthRequest request) {
+        Authentication authentication = null;
         try {
-            authManager.authenticate(
+            authentication = authManager.authenticate(
                     new UsernamePasswordAuthenticationToken(request.userName(), request.password())
             );
 
-            return ApiResponse.success(jwtUtil.generateToken(request.userName()));
+            return ApiResponse.success(tokenService.generateToken(authentication));
         } catch (AuthenticationException e) {
             throw new RuntimeException(e);
         }
