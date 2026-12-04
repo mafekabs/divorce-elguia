@@ -104,7 +104,8 @@ public class LegalServiceImpl implements LegalServiceService {
     }
 
     private LegalService findOrThrow(UUID id) {
-        return repository.getReferenceById(id);
+        return repository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("LegalService not found: " + id));
     }
 
     private LegalService toEntity(LegalServiceRequest request, String normalizedCode) {
