@@ -1,0 +1,444 @@
+openapi: 3.1.0
+info:
+  title: Broker Trade & Portfolio API
+  description: Read-only portfolio valuation and trade ledger API
+  contact:
+    name: Bennett Mafeka
+    url: botshtechsolutions.co.za
+    email: mafekabs@gmail.com
+  version: v1
+servers:
+- url: http://localhost:8000
+  description: Local Development Server
+- url: https://example.com
+  description: Staging Environment
+- url: https://example.com
+  description: Production Environment
+tags:
+- name: Trades
+  description: "Endpoints for creating, querying, and erasing stock trades"
+- name: Portfolio
+  description: Read-only client portfolio calculations
+paths:
+  /api/v1/trades/{id}:
+    get:
+      tags:
+      - trades/{id}
+      summary: Get a trade by ID
+      description: Retrieves a single trade record by its unique numeric ID.
+      operationId: getTrade
+      parameters:
+      - name: id
+        in: path
+        description: Unique trade ID
+        required: true
+        schema:
+          type: integer
+          format: int32
+        example: 101
+      responses:
+        "200":
+          description: Trade retrieved successfully
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiTradeResponse"
+        "404":
+          description: Trade not found
+    put:
+      tags:
+      - trades/{id}
+      summary: Update a trade
+      description: Updates an existing trade record. Fails if a trade with the provided
+        ID doesn't exist.
+      operationId: updateTrade
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TradeRequest"
+        required: true
+      responses:
+        "200":
+          description: Trade updated successfully
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiTradeResponse"
+        "404":
+          description: Trade with the specified ID already cannot be found
+        "500":
+          description: Internal Server Error
+    delete:
+      tags:
+      - trades/{id}
+      summary: Erase a trade by ID
+      description: Erases a single trade record by its unique numeric ID.
+      operationId: eraseTrade
+      parameters:
+      - name: id
+        in: path
+        description: Unique trade ID
+        required: true
+        schema:
+          type: integer
+          format: int32
+        example: 101
+      responses:
+        "200":
+          description: Trade erased successfully
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiTradeResponse"
+        "404":
+          description: Trade not found
+  /api/v1/trades:
+    get:
+      tags:
+      - trades
+      summary: Get all trades
+      description: Retrieves all stored trades sorted in ascending order by trade
+        ID.
+      operationId: getAllTrades
+      responses:
+        "200":
+          description: Trades retrieved successfully (returns empty list if none exist)
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiTradeResponse"
+    post:
+      tags:
+      - trades
+      summary: Create a new trade
+      description: Persists a new trade record. Fails if a trade with the same ID
+        already exists.
+      operationId: createTrade
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TradeRequest"
+        required: true
+      responses:
+        "201":
+          description: Trade created successfully
+        "400":
+          description: Trade with the specified ID already exists or payload is invalid
+    delete:
+      tags:
+      - trades
+      summary: Erase all trades
+      description: Deletes all stored trade records from the database.
+      operationId: erase
+      responses:
+        "200":
+          description: All trades successfully deleted
+  /api/v1/trades/users/{userId}:
+    get:
+      tags:
+      - trades/users/{id}
+      summary: Get trades by user ID
+      description: "Retrieves all trades executed by a specific user, ordered by trade\
+        \ ID ascending."
+      operationId: getTradesByUser
+      parameters:
+      - name: userId
+        in: path
+        description: Unique user ID
+        required: true
+        schema:
+          type: integer
+          format: int32
+        example: 42
+      responses:
+        "200":
+          description: User trades retrieved successfully
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiTradeResponse"
+        "404":
+          description: No trades found for the given user
+  /api/v1/trades/stocks/{symbol}:
+    get:
+      tags:
+      - trades/stocks/{symbol}
+      summary: "Filter trades by symbol, type, and date range"
+      description: "Retrieves trades matching the ticker symbol, trade type, and inclusive\
+        \ date range (00:00:00 on start date to 23:59:59.999999999 on end date)."
+      operationId: getTradesBySymbol
+      parameters:
+      - name: symbol
+        in: path
+        description: Stock ticker symbol
+        required: true
+        schema:
+          type: string
+        example: AAPL
+      - name: type
+        in: query
+        description: "Trade direction (e.g., buy or sell)"
+        required: true
+        schema:
+          type: string
+        example: buy
+      - name: start
+        in: query
+        description: Inclusive start date (yyyy-MM-dd)
+        required: true
+        schema:
+          type: string
+          format: date
+        example: 2026-11-01
+      - name: end
+        in: query
+        description: Inclusive end date (yyyy-MM-dd)
+        required: true
+        schema:
+          type: string
+          format: date
+        example: 2026-11-30
+      responses:
+        "200":
+          description: Matching trades retrieved successfully
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiTradeResponse"
+        "404":
+          description: Stock symbol not found in trade history
+  /api/v1/stocks/{symbol}/price:
+    get:
+      tags:
+      - stocks/{symbol}/price
+      operationId: getPriceRange
+      parameters:
+      - name: symbol
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: start
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: end
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponsePriceRangeResponse"
+  /api/v1/portfolios/{userId}:
+    get:
+      tags:
+      - portfolios/{userId}
+      summary: Get current portfolio for a user
+      description: Calculates net shares and FIFO average cost from stored trades
+        for all symbols with netShares > 0.
+      operationId: getPortfolio
+      parameters:
+      - name: userId
+        in: path
+        description: Unique numeric ID of the user
+        required: true
+        schema:
+          type: integer
+          format: int32
+        example: 42
+      responses:
+        "200":
+          description: Portfolio calculated successfully
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PortfolioResponse"
+        "404":
+          description: User not found
+        "422":
+          description: "Trade ledger invalid (e.g., shares sold exceed shares bought)"
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+components:
+  schemas:
+    TradeDto:
+      type: object
+      description: Represents a single stock trade execution
+      properties:
+        id:
+          type: integer
+          format: int32
+          description: Unique trade identifier
+          example: 101
+        type:
+          type: string
+          description: Trade direction
+          enum:
+          - buy
+          - sell
+          example: buy
+        user:
+          $ref: "#/components/schemas/User"
+          description: Client who executed the trade
+        symbol:
+          type: string
+          description: Stock ticker symbol
+          example: AAPL
+        shares:
+          type: integer
+          format: int32
+          description: Number of shares traded
+          example: 10
+        price:
+          type: number
+          description: Execution price per share
+          example: 150.25
+        timestamp:
+          type: string
+          description: Trade execution timestamp (yyyy-MM-dd HH:mm:ss)
+          example: 2026-11-20 14:30:00
+    TradeRequest:
+      type: object
+      description: Request payload for recording a new trade
+      properties:
+        trade:
+          $ref: "#/components/schemas/TradeDto"
+          description: Trade details to persist
+      required:
+      - trade
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        name:
+          type: string
+    ApiTradeResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: "#/components/schemas/TradeResponse"
+    TradeResponse:
+      type: object
+      description: Container for one or more returned trades
+      properties:
+        trades:
+          type: array
+          description: List of matching trades
+          items:
+            $ref: "#/components/schemas/TradeDto"
+      required:
+      - trades
+    ApiResponsePriceRangeResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: "#/components/schemas/PriceRangeResponse"
+    PriceRangeResponse:
+      type: object
+      properties:
+        symbol:
+          type: string
+        highest:
+          type: number
+        lowest:
+          type: number
+    ProblemDetail:
+      type: object
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+          format: int32
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri
+        properties:
+          type: object
+          additionalProperties: {}
+    PortfolioHoldingDto:
+      type: object
+      description: Active equity position held by the client
+      properties:
+        symbol:
+          type: string
+          description: Stock ticker symbol
+          example: AAPL
+        netShares:
+          type: integer
+          format: int32
+          description: Net shares currently held (bought minus sold)
+          example: 15
+        averageCost:
+          type: number
+          description: "FIFO average cost per share, rounded HALF_UP to 4 decimal\
+            \ places"
+          example: 153.3333
+      required:
+      - averageCost
+      - netShares
+      - symbol
+    PortfolioResponse:
+      type: object
+      description: Read-only summary of a client's current portfolio
+      properties:
+        userId:
+          type: integer
+          format: int32
+          description: Client identifier
+          example: 42
+        distinctSymbolsHeld:
+          type: integer
+          format: int32
+          description: Total number of distinct symbols currently held (netShares
+            > 0)
+          example: 2
+        contributingTradeCount:
+          type: integer
+          format: int32
+          description: Total BUY and SELL trades belonging to currently held symbols
+          example: 5
+        holdings:
+          type: array
+          description: Alphabetically sorted list of active holdings
+          items:
+            $ref: "#/components/schemas/PortfolioHoldingDto"
+      required:
+      - contributingTradeCount
+      - distinctSymbolsHeld
+      - holdings
+      - userId

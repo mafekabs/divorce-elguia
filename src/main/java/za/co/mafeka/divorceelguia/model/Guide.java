@@ -2,7 +2,7 @@ package za.co.mafeka.divorceelguia.model;
 
 import jakarta.persistence.*;
 import lombok.*;
-import za.co.mafeka.divorceelguia.model.enums.Language;
+import za.co.mafeka.divorceelguia.model.enums.LanguageType;
 
 import java.util.UUID;
 
@@ -34,7 +34,7 @@ public class Guide {
 
     @Builder.Default
     @Enumerated(EnumType.STRING)
-    private Language language = Language.ENGLISH;
+    private LanguageType languageType = LanguageType.ENGLISH;
 
     @Column(name = "read_time_minutes")
     private Integer readTimeMinutes;

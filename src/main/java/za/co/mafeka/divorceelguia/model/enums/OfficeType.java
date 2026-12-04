@@ -1,5 +1,8 @@
 package za.co.mafeka.divorceelguia.model.enums;
 
+import lombok.Getter;
+
+@Getter
 public enum OfficeType {
     LEGAL_AID("Legal Aid"),
     LAW_CLINIC("Law Clinic"),
@@ -10,14 +13,10 @@ public enum OfficeType {
     PRO_BONO("Pro Bono"),
     PRIVATE_ATTORNEY("Private Attorney");
 
-    private final String officeType;
+    private final String office;
 
     OfficeType(String officeType) {
-        this.officeType = officeType;
-    }
-
-    public String getStatus() {
-        return officeType;
+        this.office = officeType;
     }
 
     public static OfficeType getByType(String type) {
@@ -25,7 +24,7 @@ public enum OfficeType {
             return null;
         }
         for (OfficeType officeType: values()) {
-            if(officeType.getStatus().equalsIgnoreCase(type)) {
+            if(officeType.getOffice().equalsIgnoreCase(type)) {
                 return officeType;
             }
         }

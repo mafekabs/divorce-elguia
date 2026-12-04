@@ -6,8 +6,6 @@ spring:
   application:
     name: divorce-elquia
 
-  datasource:
-    driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
       ddl-auto: none
@@ -16,12 +14,17 @@ spring:
       hibernate:
         format_sql: true
     open-in-view: false
+
   flyway:
-    enable: true
-  security:
-    user:
-      name: mafekabs
-      password: mafekabs
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    validate-on-migrate: true
+
 app:
   encryption:
     key: 91124b720165224dea7462b0063aa1a41b8403e9cc687fa5581da84789ccb848
+  jwt:
+    secret: ${JWT_SECRET}
+    issuer: divorce-elquia
+    access-token-ttl: 15m

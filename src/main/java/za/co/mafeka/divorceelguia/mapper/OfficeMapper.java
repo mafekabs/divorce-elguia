@@ -7,6 +7,7 @@ import org.mapstruct.ReportingPolicy;
 import za.co.mafeka.divorceelguia.dto.office.OfficeDto;
 import za.co.mafeka.divorceelguia.dto.office.OfficeRequest;
 import za.co.mafeka.divorceelguia.model.Office;
+import za.co.mafeka.divorceelguia.model.enums.OfficeType;
 
 import java.util.List;
 
@@ -14,14 +15,22 @@ import java.util.List;
 public interface OfficeMapper {
     OfficeDto toDto(Office entity);
 
-    @Mapping(target = "req.office.legalServices", ignore = true) // set manually from serviceIds in service layer
-    @Mapping(target = "req.office.appointments", ignore = true)
+    @Mapping(target = "legalServices", ignore = true) // set manually from serviceIds in service layer
+    @Mapping(source = "contactNumber", target = "phone")
     Office toEntity(OfficeRequest req);
 
-    @Mapping(target = "req.office.id", ignore = true)
-    @Mapping(target = "req.office.legalServices", ignore = true)
-    @Mapping(target = "req.office.appointments", ignore = true)
-    void updateEntityFromDto(OfficeRequest req, @MappingTarget Office entity);
+    // 3. Update existing Entity from Request
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "legalServices", ignore = true)
+    @Mapping(target = "appointments", ignore = true)
+    @Mapping(target = "verifiedBy", ignore = true)
+    @Mapping(target = "town", ignore = true)
+    @Mapping(source = "contactNumber", target = "phone")
+    void updateEntityFromDto(OfficeRequest request, @MappingTarget Office office);
+
+    default OfficeType mapOfficeType(String type) {
+        return type != null ? OfficeType.getByType(type) : null;
+    }
 
     List<OfficeDto> toDtoList(List<Office> list);
 }

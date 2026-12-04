@@ -2,7 +2,7 @@ package za.co.mafeka.divorceelguia.model;
 
 import jakarta.persistence.*;
 import lombok.*;
-import za.co.mafeka.divorceelguia.model.enums.Language;
+import za.co.mafeka.divorceelguia.model.enums.LanguageType;
 
 import java.util.UUID;
 
@@ -36,5 +36,5 @@ public class Faq {
 
     @Builder.Default
     @Enumerated(EnumType.STRING)
-    private Language language = Language.ENGLISH;
+    private LanguageType languageType = LanguageType.ENGLISH;
 }

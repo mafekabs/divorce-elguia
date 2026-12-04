@@ -10,12 +10,16 @@ import za.co.mafeka.divorceelguia.dto.ApiResponse;
 import za.co.mafeka.divorceelguia.dto.office.OfficeRequest;
 import za.co.mafeka.divorceelguia.dto.office.OfficeResponse;
 import za.co.mafeka.divorceelguia.mapper.OfficeMapper;
+import za.co.mafeka.divorceelguia.model.LegalService;
 import za.co.mafeka.divorceelguia.model.Office;
 import za.co.mafeka.divorceelguia.model.enums.OfficeType;
+import za.co.mafeka.divorceelguia.repository.LegalServiceRepository;
 import za.co.mafeka.divorceelguia.repository.OfficeRepository;
 import za.co.mafeka.divorceelguia.service.OfficeService;
 
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 
@@ -24,15 +28,18 @@ import java.util.UUID;
 @Transactional
 @AllArgsConstructor
 public class OfficeServiceImpl implements OfficeService {
+    private final LegalServiceRepository legalServiceRepo;
     private final OfficeRepository repository;
     private OfficeMapper mapper;
 
     @Override
-    @org.springframework.transaction.annotation.Transactional
+    @Transactional
     public ApiResponse<OfficeResponse> create(OfficeRequest request) {
-        log.info("Creating Office with name: {}", request.office().name());
+        log.info("Creating Office with name: {}", request.name());
 
-        Office saved = repository.save(toEntity(request));
+        LinkedHashSet<LegalService> services = getLegalServiceById(request.legalServices());
+
+        Office saved = repository.save(toEntity(request, services));
         return ApiResponse.success("Office created successfully", toResponse(saved));
     }
 
@@ -44,7 +51,7 @@ public class OfficeServiceImpl implements OfficeService {
     @Override
     public ApiResponse<OfficeResponse> getAllOrdered() {
         List<Office> services = repository.findAll(Sort.by(Sort.Direction.DESC, "name"));
-        return ApiResponse.success("All legal services retrieved successfully", toListResponse(services));
+        return ApiResponse.success("All offices retrieved successfully", toListResponse(services));
     }
 
     @Override
@@ -54,18 +61,22 @@ public class OfficeServiceImpl implements OfficeService {
     }
 
     @Override
-    @org.springframework.transaction.annotation.Transactional
+    @Transactional
     public ApiResponse<OfficeResponse> update(UUID id, OfficeRequest request) {
-        Office existing = findOrThrow(id);;
+        Office existing = findOrThrow(id);
         mapper.updateEntityFromDto(request, existing);
 
-        Office updated = repository.save(existing);
+        // Update legalServices if provided in the request
+        if (request.legalServices() != null) {
+            existing.setLegalServices(getLegalServiceById(request.legalServices()));
+        }
 
+        Office updated = repository.save(existing);
         return ApiResponse.success("Office updated successfully", toResponse(updated));
     }
 
     @Override
-    @org.springframework.transaction.annotation.Transactional
+    @Transactional
     public ApiResponse<OfficeResponse> activate(UUID id) {
         Office service = findOrThrow(id);
         service.setIsActive(true);
@@ -73,7 +84,7 @@ public class OfficeServiceImpl implements OfficeService {
     }
 
     @Override
-    @org.springframework.transaction.annotation.Transactional
+    @Transactional
     public ApiResponse<OfficeResponse> deactivate(UUID id) {
         Office service = findOrThrow(id);
         service.setIsActive(false);
@@ -81,7 +92,7 @@ public class OfficeServiceImpl implements OfficeService {
     }
 
     @Override
-    @org.springframework.transaction.annotation.Transactional
+    @Transactional
     public ApiResponse<Object> delete(UUID id) {
         Office office = findOrThrow(id);
         repository.delete(office);
@@ -94,28 +105,42 @@ public class OfficeServiceImpl implements OfficeService {
                 .orElseThrow(() -> new EntityNotFoundException("Office with id '" + id + "' not found"));
     }
 
-    private Office toEntity(OfficeRequest request) {
-        boolean isActive = request.office().isActive() != null ? request.office().isActive(): true;
+    private Office toEntity(OfficeRequest request, LinkedHashSet<LegalService> services) {
+        boolean isActive = request.isActive() != null ? request.isActive(): true;
         return Office.builder()
                 .isActive(isActive)
-                .name(request.office().name().trim())
-                .type(OfficeType.getByType(request.office().type()))
-                .description(request.office().description())
-                .addressLine1(request.office().addressLine1())
-                .emailAddress(request.office().emailAddress())
-                .capacityNotes(request.office().capacityNotes())
-                .languagesSpoken(request.office().languagesSpoken())
-                .operatingHours(request.office().operatingHours())
-                .phone(request.office().phoneNumber())
-                .city(request.office().town())
-                .province(request.office().province())
-                .gpsLat(request.office().gpsLat())
-                .gpsLng(request.office().gpsLng())
-                .website(request.office().website())
-                .whatsapp(request.office().whatsapp())
-                .whatTheyDo(request.office().whatTheyDo())
-                .whatTheyDontDo(request.office().whatTheyDontDo())
+                .name(request.name().trim())
+                .type(OfficeType.getByType(request.type()))
+                .description(request.description())
+                .addressLine1(request.addressLine1())
+                .emailAddress(request.emailAddress())
+                .capacityNotes(request.capacityNotes())
+                .languagesSpoken(request.languagesSpoken())
+                .operatingHours(request.operatingHours())
+                .phone(request.contactNumber())
+                .city(request.city())
+                .province(request.province())
+                .gpsLat(request.gpsLat())
+                .gpsLng(request.gpsLng())
+                .website(request.website())
+                .whatsapp(request.whatsapp())
+                .whatTheyDo(request.whatTheyDo())
+                .whatTheyDontDo(request.whatTheyDontDo())
+                .legalServices(services)
                 .build();
+    }
+
+    private LinkedHashSet<LegalService> getLegalServiceById(Set<UUID> serviceIds) {
+        if (serviceIds == null || serviceIds.isEmpty()) {
+            return new LinkedHashSet<>();
+        }
+
+        LinkedHashSet<LegalService> services = new LinkedHashSet<>();
+        serviceIds.forEach(id -> {
+            final var service = legalServiceRepo.getReferenceById(id);
+        });
+
+        return services;
     }
 
     private OfficeResponse toResponse(Office office) {

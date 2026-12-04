@@ -79,5 +79,6 @@ public record OfficeDto(
         Boolean isActive,
 
         @NotNull
+        @JsonProperty("legal-services")
         Set<LegalServiceDto> legalServices
 ) {}

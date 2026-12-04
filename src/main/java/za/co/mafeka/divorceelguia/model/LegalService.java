@@ -3,10 +3,10 @@ package za.co.mafeka.divorceelguia.model;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
-@Getter
-@Setter
+@Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -32,4 +32,17 @@ public class LegalService {
 
     @Column(name = "is_active")
     private Boolean isActive;
+
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
+
+    @Builder.Default
+    @Column(name = "modified_at")
+    private LocalDateTime modifiedAt = LocalDateTime.now();;
+
+    @PrePersist
+    protected void onCreate() {
+        modifiedAt = LocalDateTime.now();
+        createdAt = modifiedAt;
+    }
 }

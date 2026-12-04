@@ -1,3 +1,5 @@
+-- public.divorce_phases definition
+
 -- Drop table
 
 -- DROP TABLE public.divorce_phases;
@@ -27,6 +29,8 @@ CREATE TABLE public.divorce_phases (
 
 CREATE TABLE public.legal_services (
                                        is_active bool NULL,
+                                       created_at timestamp(6) NULL,
+                                       modified_at timestamp(6) NULL,
                                        id uuid NOT NULL,
                                        code varchar(50) NOT NULL,
                                        "name" varchar(100) NOT NULL,
@@ -50,6 +54,8 @@ CREATE TABLE public.offices (
                                 gps_lat float8 NULL,
                                 gps_lng float8 NULL,
                                 is_active bool NULL,
+                                created_at timestamp(6) NULL,
+                                modified_at timestamp(6) NULL,
                                 verified_at timestamp(6) NULL,
                                 id uuid NOT NULL,
                                 description varchar(2000) NULL,
@@ -88,6 +94,23 @@ CREATE TABLE public.public_holidays (
                                         "name" varchar(255) NULL,
                                         CONSTRAINT public_holidays_id_not_null NOT NULL id,
                                         CONSTRAINT public_holidays_pkey PRIMARY KEY (id)
+);
+
+
+-- public.roles definition
+
+-- Drop table
+
+-- DROP TABLE public.roles;
+
+CREATE TABLE public.roles (
+                              id uuid NOT NULL,
+                              "name" varchar(20) NOT NULL,
+                              CONSTRAINT roles_id_not_null NOT NULL id,
+                              CONSTRAINT roles_name_check CHECK (((name)::text = ANY ((ARRAY['ROLE_USER'::character varying, 'ROLE_ADMIN'::character varying, 'ROLE_MANAGER'::character varying, 'ROLE_CUSTOMER'::character varying, 'ROLE_SELLER'::character varying])::text[]))),
+	CONSTRAINT roles_name_key UNIQUE (name),
+	CONSTRAINT roles_name_not_null NOT NULL name,
+	CONSTRAINT roles_pkey PRIMARY KEY (id)
 );
 
 
@@ -139,23 +162,24 @@ CREATE TABLE public.triage_rules (
 
 CREATE TABLE public.users (
                               created_at timestamp(6) NULL,
+                              modified_at timestamp(6) NULL,
                               id uuid NOT NULL,
                               email_address varchar(255) NOT NULL,
                               first_name varchar(255) NULL,
                               id_number varchar(255) NULL,
                               last_name varchar(255) NULL,
                               mobile_number varchar(255) NULL,
-                              preferred_language varchar(255) NULL,
+                              "password" varchar(255) NULL,
+                              preferred_language_type varchar(255) NULL,
                               province varchar(255) NOT NULL,
-                              "role" varchar(255) NULL,
                               town varchar(255) NOT NULL,
                               user_name varchar(255) NULL,
+                              CONSTRAINT users_email_address_key UNIQUE (email_address),
                               CONSTRAINT users_email_address_not_null NOT NULL email_address,
                               CONSTRAINT users_id_not_null NOT NULL id,
                               CONSTRAINT users_pkey PRIMARY KEY (id),
-                              CONSTRAINT users_preferred_language_check CHECK (((preferred_language)::text = ANY ((ARRAY['ENGLISH'::character varying, 'SESOTHO'::character varying, 'AFRIKAANS'::character varying, 'ISIZULU'::character varying])::text[]))),
+                              CONSTRAINT users_preferred_language_type_check CHECK (((preferred_language_type)::text = ANY ((ARRAY['ENGLISH'::character varying, 'SESOTHO'::character varying, 'AFRIKAANS'::character varying, 'Xhoza'::character varying])::text[]))),
 	CONSTRAINT users_province_not_null NOT NULL province,
-	CONSTRAINT users_role_check CHECK (((role)::text = ANY ((ARRAY['SEEKER'::character varying, 'OFFICE_ADMIN'::character varying, 'SYSTEM_ADMIN'::character varying, 'VOLUNTEER'::character varying])::text[]))),
 	CONSTRAINT users_town_not_null NOT NULL town
 );
 
@@ -172,11 +196,11 @@ CREATE TABLE public.faqs (
                              phase_id uuid NULL,
                              answer varchar(5000) NULL,
                              category varchar(255) NULL,
-                             "language" varchar(255) NULL,
+                             language_type varchar(255) NULL,
                              question varchar(255) NULL,
                              sort_order varchar(255) NULL,
                              CONSTRAINT faqs_id_not_null NOT NULL id,
-                             CONSTRAINT faqs_language_check CHECK (((language)::text = ANY ((ARRAY['ENGLISH'::character varying, 'SESOTHO'::character varying, 'AFRIKAANS'::character varying, 'ISIZULU'::character varying])::text[]))),
+                             CONSTRAINT faqs_language_type_check CHECK (((language_type)::text = ANY ((ARRAY['ENGLISH'::character varying, 'SESOTHO'::character varying, 'AFRIKAANS'::character varying, 'Xhoza'::character varying])::text[]))),
 	CONSTRAINT faqs_pkey PRIMARY KEY (id),
 	CONSTRAINT fkg9xi1jkncry34px3o13rwf967 FOREIGN KEY (phase_id) REFERENCES public.divorce_phases(id)
 );
@@ -194,11 +218,11 @@ CREATE TABLE public.guides (
                                id uuid NOT NULL,
                                phase_id uuid NULL,
                                body varchar(20000) NULL,
-                               "language" varchar(255) NULL,
+                               language_type varchar(255) NULL,
                                slug varchar(255) NULL,
                                title varchar(255) NULL,
                                CONSTRAINT guides_id_not_null NOT NULL id,
-                               CONSTRAINT guides_language_check CHECK (((language)::text = ANY ((ARRAY['ENGLISH'::character varying, 'SESOTHO'::character varying, 'AFRIKAANS'::character varying, 'ISIZULU'::character varying])::text[]))),
+                               CONSTRAINT guides_language_type_check CHECK (((language_type)::text = ANY ((ARRAY['ENGLISH'::character varying, 'SESOTHO'::character varying, 'AFRIKAANS'::character varying, 'Xhoza'::character varying])::text[]))),
 	CONSTRAINT guides_pkey PRIMARY KEY (id),
 	CONSTRAINT guides_slug_key UNIQUE (slug),
 	CONSTRAINT fkpqmnrui5h9rn8whp2kbjhglnh FOREIGN KEY (phase_id) REFERENCES public.divorce_phases(id)
@@ -317,6 +341,23 @@ CREATE TABLE public.triage_sessions (
 	CONSTRAINT triage_sessions_session_id_key UNIQUE (session_id),
 	CONSTRAINT triage_sessions_urgency_check CHECK (((urgency)::text = ANY ((ARRAY['COURT_THIS_WEEK'::character varying, 'THIS_MONTH'::character varying, 'ADVICE_ONLY'::character varying])::text[]))),
 	CONSTRAINT fk961s06iexkbox0pe53f8rvhu6 FOREIGN KEY (result_office_id) REFERENCES public.offices(id)
+);
+
+
+-- public.user_roles definition
+
+-- Drop table
+
+-- DROP TABLE public.user_roles;
+
+CREATE TABLE public.user_roles (
+                                   role_id uuid NOT NULL,
+                                   user_id uuid NOT NULL,
+                                   CONSTRAINT user_roles_pkey PRIMARY KEY (role_id, user_id),
+                                   CONSTRAINT user_roles_role_id_not_null NOT NULL role_id,
+                                   CONSTRAINT user_roles_user_id_not_null NOT NULL user_id,
+                                   CONSTRAINT fkh8ciramu9cc9q3qcqiv4ue8a6 FOREIGN KEY (role_id) REFERENCES public.roles(id),
+                                   CONSTRAINT fkhfh9dx7w3ubf1co1vdev94g3f FOREIGN KEY (user_id) REFERENCES public.users(id)
 );
 
 

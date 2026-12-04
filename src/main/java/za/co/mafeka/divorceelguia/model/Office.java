@@ -47,7 +47,11 @@ public class Office {
 
     private String town;
     private String province;
+
+    @Column(name = "gps_lat")
     private Double gpsLat;
+
+    @Column(name = "gps_lng")
     private Double gpsLng;
 
     @Column(name = "operating_hours")
@@ -68,6 +72,19 @@ public class Office {
 
     @Column(name = "verified_by")
     private String verifiedBy;
+
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
+
+    @Builder.Default
+    @Column(name = "modified_at")
+    private LocalDateTime modifiedAt = LocalDateTime.now();;
+
+    @PrePersist
+    protected void onCreate() {
+        modifiedAt = LocalDateTime.now();
+        createdAt = modifiedAt;
+    }
 
     @Builder.Default
     @ManyToMany

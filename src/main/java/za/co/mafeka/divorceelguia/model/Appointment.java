@@ -7,8 +7,7 @@ import za.co.mafeka.divorceelguia.model.enums.AppointmentStatus;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-@Getter
-@Setter
+@Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder

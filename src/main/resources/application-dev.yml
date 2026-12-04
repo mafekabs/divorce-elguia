@@ -3,4 +3,3 @@ spring:
     url: jdbc:postgresql://localhost:5432/divorceelguiadb
     username: mafekabs
     password: mafekabs
-    driver-class-name: org.postgresql.Driver
