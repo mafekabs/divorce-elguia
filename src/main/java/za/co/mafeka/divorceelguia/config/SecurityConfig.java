@@ -21,7 +21,6 @@ import za.co.mafeka.divorceelguia.service.impl.security.UserDetailsServiceImpl;
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
-
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception{
         http

@@ -37,31 +37,35 @@ public class LegalServiceImpl implements LegalServiceService {
         }
 
         LegalService saved = repository.save(toEntity(request, code));
+
         return ApiResponse.success("LegalService created successfully", toResponse(saved));
     }
 
     public ApiResponse<LegalServiceResponse> getById(UUID id) {
         LegalService service = findOrThrow(id);
+
         return ApiResponse.success("LegalService retrieved successfully", toResponse(service));
     }
 
     @Override
     public ApiResponse<LegalServiceResponse> getByCode(String code) {
-        String normalizedCode = code.trim().toUpperCase();
-        LegalService service = repository.findByCode(normalizedCode)
+        LegalService service = repository.findByCode(code.trim().toUpperCase())
                 .orElseThrow(() -> new EntityNotFoundException("LegalService with code '" + code + "' not found"));
+
         return ApiResponse.success("LegalService retrieved successfully", toResponse(service));
     }
 
     @Override
     public ApiResponse<LegalServiceResponse> getAllOrdered() {
         List<LegalService> services = repository.findAll(Sort.by(Sort.Direction.DESC, "name"));
+
         return ApiResponse.success("All legal services retrieved successfully", toListResponse(services));
     }
 
     @Override
     public ApiResponse<LegalServiceResponse> getAllActiveOrdered() {
         List<LegalService> services = repository.findByIsActiveTrueOrderBySortOrderAsc();
+
         return ApiResponse.success("Active legal legalServices retrieved successfully", toListResponse(services));
     }
 
@@ -74,7 +78,9 @@ public class LegalServiceImpl implements LegalServiceService {
         existing.setName(request.service().name().trim());
         existing.setDescription(request.service().description());
         existing.setIsActive(request.service().isActive());
+
         LegalService updated = repository.save(existing);
+
         return ApiResponse.success("LegalService updated successfully", toResponse(updated));
     }
 
@@ -83,6 +89,7 @@ public class LegalServiceImpl implements LegalServiceService {
     public ApiResponse<LegalServiceResponse> activate(UUID id) {
         LegalService service = findOrThrow(id);
         service.setIsActive(true);
+
         return ApiResponse.success("LegalService activated successfully", toResponse(repository.save(service)));
     }
 
@@ -91,6 +98,7 @@ public class LegalServiceImpl implements LegalServiceService {
     public ApiResponse<LegalServiceResponse> deactivate(UUID id) {
         LegalService service = findOrThrow(id);
         service.setIsActive(false);
+
         return ApiResponse.success("LegalService deactivated successfully", toResponse(repository.save(service)));
     }
 
@@ -99,7 +107,9 @@ public class LegalServiceImpl implements LegalServiceService {
     public ApiResponse<Object> delete(UUID id) {
         LegalService service = findOrThrow(id);
         repository.delete(service);
+
         log.warn("Deleted service: {} - {}", service.getId(), service.getCode());
+
         return ApiResponse.success("LegalService deleted successfully", null);
     }
 
@@ -110,6 +120,7 @@ public class LegalServiceImpl implements LegalServiceService {
 
     private LegalService toEntity(LegalServiceRequest request, String normalizedCode) {
         boolean isActive = request.service().isActive() == null || request.service().isActive();
+
         return LegalService.builder()
                 .code(normalizedCode)
                 .isActive(isActive)
@@ -119,12 +130,14 @@ public class LegalServiceImpl implements LegalServiceService {
     }
 
     private LegalServiceResponse toResponse(LegalService service) {
+
         return LegalServiceResponse.builder()
                 .legalServices(List.of(mapper.toDto(service)))
                 .build();
     }
 
     private LegalServiceResponse toListResponse(List<LegalService> services) {
+
         return LegalServiceResponse.builder()
                 .legalServices(mapper.toDtoList(services))
                 .build();
